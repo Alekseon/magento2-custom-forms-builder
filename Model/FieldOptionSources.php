@@ -52,6 +52,9 @@ class FieldOptionSources
     public function getCodeBySourceModel($sourceModel)
     {
         $this->getOptionSources();
+        if ($sourceModel === null) {
+            return false;
+        }
         return $this->codesBySourceModel[$sourceModel] ?? false;
     }
 
