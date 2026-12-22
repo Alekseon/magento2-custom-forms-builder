@@ -2,6 +2,14 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+
+## [102.4.2] - 2026-12-22
+### Fixed
+- PHP 8.5 compatibility: null is no longer used as an array offset for form fields without group code or source model and for not yet saved fields without form id ([#26](https://github.com/Alekseon/magento2-custom-forms-builder/pull/26))
+- ACL tree: form titles are shortened by characters instead of bytes, so multibyte titles (for example Cyrillic) no longer break the ACL cache ([#26](https://github.com/Alekseon/magento2-custom-forms-builder/pull/26))
+- `FormRepository::getByIdentifier()` returned null with "Undefined array key" warning when the form was already loaded for another store
+
+## [102.4.1] - 2026-11-23
 ### Changed
 - new field template per input type (removed `fieldset_type`)
 - new field templates get unsaved attribute object (`settings['attribute']`), so they are rendered same as saved fields (input params, observers)

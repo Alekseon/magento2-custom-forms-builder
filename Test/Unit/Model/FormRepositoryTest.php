@@ -75,4 +75,47 @@ class FormRepositoryTest extends \PHPUnit\Framework\TestCase
         $this->formRepository->getById($formId);
     }
 
+    /**
+     * @test
+     */
+    public function testGetByIdWithNullIdReturnsEmptyFormWithoutLoading()
+    {
+        $this->form->method('getId')->willReturn(null);
+        $this->form->expects($this->never())->method('getResource');
+
+        $this->assertSame($this->form, $this->formRepository->getById(null, null, true));
+    }
+
+    /**
+     * @test
+     */
+    public function testGetByIdWithNullIdException()
+    {
+        $this->form->method('getId')->willReturn(null);
+        $this->form->expects($this->never())->method('getResource');
+
+        $this->expectException(\Magento\Framework\Exception\NoSuchEntityException::class);
+        $this->formRepository->getById(null);
+    }
+
+    /**
+     * Form has to be loaded once per store, also when identifier is already known from another store
+     *
+     * @test
+     */
+    public function testGetByIdentifierIsCachedPerStore()
+    {
+        $this->form->method('getId')->willReturn(5);
+        $this->form->method('getResource')->willReturn($this->formResource);
+        $this->form->method('__call')->willReturnCallback(
+            fn ($method) => $method === 'getIdentifier' ? 'contact' : null
+        );
+        $this->formResource->expects($this->exactly(2))
+            ->method('load')
+            ->with($this->form, 'contact', 'identifier');
+
+        foreach ([1, 2, 1, 2] as $storeId) {
+            $this->assertSame($this->form, $this->formRepository->getByIdentifier('contact', $storeId));
+        }
+    }
 }

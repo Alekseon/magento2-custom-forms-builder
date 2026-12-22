@@ -45,30 +45,26 @@ class FormRepository
      */
     public function getById($formId, $storeId = null, $graceful = false)
     {
-        if ($formId === null) {
+        $storeKey = $storeId ?? 'null';
+        if ($formId !== null && isset($this->loadedFormsByIds[$formId][$storeKey])) {
+            return $this->loadedFormsByIds[$formId][$storeKey];
+        }
+
+        $form = $this->formFactory->create();
+        $form->setStoreId($storeId);
+        if ($formId !== null) {
+            $form->getResource()->load($form, $formId);
+        }
+
+        if (!$form->getId()) {
             if ($graceful) {
-                $form = $this->formFactory->create();
-                $form->setStoreId($storeId);
                 return $form;
             }
             throw new NoSuchEntityException(__('Form with id "%1" does not exist.', $formId));
         }
-        $storeKey = $storeId ?? 'null';
-        if (!isset($this->loadedFormsByIds[$formId][$storeKey])) {
-            $form = $this->formFactory->create();
-            $form->setStoreId($storeId);
-            $form->getResource()->load($form, $formId);
-            if (!$form->getId()) {
-                if ($graceful) {
-                    return $form;
-                } else {
-                    throw new NoSuchEntityException(__('Form with id "%1" does not exist.', $formId));
-                }
-            }
-            $this->addFormToLoaded($form, $storeKey);
-        }
 
-        return $this->loadedFormsByIds[$formId][$storeKey];
+        $this->addFormToLoaded($form, $storeKey);
+        return $form;
     }
 
     /**
@@ -81,23 +77,24 @@ class FormRepository
     public function getByIdentifier(string $identifier, ?int $storeId = null, ?bool $graceful = true)
     {
         $storeKey = $storeId ?? 'null';
-        if (!isset($this->loadedFormsByIdentifiers[$identifier])) {
-            /** @var Form $form */
-            $form = $this->formFactory->create();
-            $form->setStoreId($storeId);
-            $form->getResource()->load($form, $identifier, 'identifier');
-            if (!$form->getId()) {
-                if ($graceful) {
-                    return $form;
-                } else {
-                    throw new NoSuchEntityException(__('Form with identifier "%1" does not exist.', $identifier));
-                }
-            }
-            $this->addFormToLoaded($form, $storeKey);
+        $formId = $this->loadedFormsByIdentifiers[$identifier] ?? null;
+        if ($formId !== null && isset($this->loadedFormsByIds[$formId][$storeKey])) {
+            return $this->loadedFormsByIds[$formId][$storeKey];
         }
 
-        $formId = $this->loadedFormsByIdentifiers[$identifier];
-        return $this->loadedFormsByIds[$formId][$storeKey];
+        /** @var Form $form */
+        $form = $this->formFactory->create();
+        $form->setStoreId($storeId);
+        $form->getResource()->load($form, $identifier, 'identifier');
+        if (!$form->getId()) {
+            if ($graceful) {
+                return $form;
+            }
+            throw new NoSuchEntityException(__('Form with identifier "%1" does not exist.', $identifier));
+        }
+
+        $this->addFormToLoaded($form, $storeKey);
+        return $form;
     }
 
     /**
