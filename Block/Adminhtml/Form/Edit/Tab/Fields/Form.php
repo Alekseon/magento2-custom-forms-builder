@@ -393,7 +393,7 @@ class Form extends \Alekseon\AlekseonEav\Block\Adminhtml\Entity\Edit\Form
     {
         $formTabs = $this->getDataObject()->getFormTabs();
         $fieldTabId = $field->getGroupCode();
-        if (!isset($formTabs[$fieldTabId])) {
+        if (!isset($formTabs[$fieldTabId ?? ''])) {
             $fieldTabId = $this->getDataObject()->getFirstFormTab()->getId();
         }
         return $fieldTabId;

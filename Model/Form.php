@@ -315,8 +315,9 @@ class Form extends \Alekseon\AlekseonEav\Model\Entity implements IdentityInterfa
         }
 
         $tabIdsMap = $this->getTabIdsMap();
-        if (isset($tabIdsMap[$recordAttribute->getGroupCode()])) {
-            $newGroupId = $tabIdsMap[$recordAttribute->getGroupCode()];
+        $groupCode = $recordAttribute->getGroupCode() ?? '';
+        if (isset($tabIdsMap[$groupCode])) {
+            $newGroupId = $tabIdsMap[$groupCode];
             $recordAttribute->setGroupCode($newGroupId);
         }
     }

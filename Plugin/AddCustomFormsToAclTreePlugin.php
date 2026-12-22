@@ -56,11 +56,11 @@ class AddCustomFormsToAclTreePlugin
                     $defaultTitle = (string) __('Form #%1', $form->getId());
 
                     $title = (string) $form->getTitle();
-                    if (strlen($title) < 3) {
+                    if (mb_strlen($title) < 3) {
                         $title = $defaultTitle;
                     }
-                    if (strlen($title) > 50) {
-                        $title = substr($title, 0, 50);
+                    if (mb_strlen($title) > 50) {
+                        $title = mb_substr($title, 0, 50);
                     }
 
                     $result[$key]['children'][] = [

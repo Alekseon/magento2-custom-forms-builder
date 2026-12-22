@@ -45,6 +45,14 @@ class FormRepository
      */
     public function getById($formId, $storeId = null, $graceful = false)
     {
+        if ($formId === null) {
+            if ($graceful) {
+                $form = $this->formFactory->create();
+                $form->setStoreId($storeId);
+                return $form;
+            }
+            throw new NoSuchEntityException(__('Form with id "%1" does not exist.', $formId));
+        }
         $storeKey = $storeId ?? 'null';
         if (!isset($this->loadedFormsByIds[$formId][$storeKey])) {
             $form = $this->formFactory->create();
